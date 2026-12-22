@@ -1,0 +1,40 @@
+// Applies the BRW changes to LearnHouse 2.0.1. Run inside apps/web. Stops if the source changed.
+import fs from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import * as lucide from 'lucide-react'
+
+const edit = (file, ...pairs) => {
+  let s = fs.readFileSync(file, 'utf8')
+  for (const [from, to] of pairs) {
+    const next = s.replace(from, to)
+    if (next === s) throw new Error(`${file}: not found: ${from}`)
+    s = next
+  }
+  fs.writeFileSync(file, s)
+}
+const inner = (n) => renderToStaticMarkup(createElement(lucide[n])).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/><\/(path|circle|rect|line|polyline)>/g, '/>')
+const open = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`
+
+edit('package.json',
+  ['"@phosphor-icons/react": "^2.1.10",', '"@phosphor-icons/react": "file:./vendor/lucide-bridge",'],
+  [/("lucide-react": "[^"]*",)/, '$1\n    "phosphor-original": "npm:@phosphor-icons/react@2.1.10",'])
+
+// Menus: Portuguese, Spanish and English. The other languages stay in the system, hidden.
+edit('lib/languages.ts',
+  ['export const AVAILABLE_LANGUAGES: Language[] = [', 'export const ALL_LANGUAGES: Language[] = ['],
+  ["nativeName: 'Português'", "nativeName: 'Português (Brasil)'"],
+  ['export const getLanguageByCode', "const SHOWN_LANGUAGES = ['pt', 'es', 'en']\n\nexport const AVAILABLE_LANGUAGES: Language[] = SHOWN_LANGUAGES.flatMap((code) =>\n  ALL_LANGUAGES.filter((language) => language.code === code)\n)\n\nexport const getLanguageByCode"],
+  ['return AVAILABLE_LANGUAGES.find', 'return ALL_LANGUAGES.find'])
+for (const f of ['components/Security/HeaderProfileBox.tsx', 'app/home/home.tsx'])
+  edit(f, ['{t(language.translationKey)} ({language.nativeName})', '{language.nativeName}'])
+
+// Icons drawn by hand in the source.
+const handle = ['Plus', 'GripVertical', 'RotateCcw', 'Copy', 'Clipboard', 'Trash2']
+edit('components/Objects/Editor/Extensions/DragHandle/DragHandle.tsx',
+  [/<svg width="14" height="14" viewBox="0 0 256 256" fill="currentColor">[\s\S]*?<\/svg>/g, () => open(14) + inner(handle.shift()) + '</svg>'])
+edit('components/Objects/Editor/Blocks/media/mediaDropPlugin.ts',
+  ...Object.entries({ image: 'Image', video: 'Video', audio: 'Headphones', pdf: 'FileText' }).map(([k, n]) => [new RegExp(`^  ${k}: '[^']*',?$`, 'm'), `  ${k}: '${inner(n)}',`]),
+  [/return `<svg width="20"[^`]*`/, () => 'return `' + open(20) + '${ICONS[kind]}</svg>`'])
+edit('components/Dashboard/Pages/Users/OrgUsers/OrgUsers.tsx',
+  [/viewBox='0 0 256 256'%3E%3Cpath fill='%23a3a3a3' d='[^']*'\/%3E/, "viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E"])
