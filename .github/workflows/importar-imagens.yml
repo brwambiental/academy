@@ -1,0 +1,19 @@
+name: Importar imagens do site
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p imagens
+          curl -fsS https://brw-global.brwglobal.workers.dev/_astro/card-consulting.B9S5YCuQ_u8SMt.webp -o imagens/estacao.webp
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add imagens
+          git diff --cached --quiet || git commit -m "Imagens do site da BRW"
+          git push
