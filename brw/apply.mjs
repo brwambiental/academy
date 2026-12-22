@@ -54,3 +54,34 @@ for (const f of ['components', 'app', 'styles'].flatMap((d) => fs.readdirSync(d,
   if (to !== from) { fs.writeFileSync(f, to); light++ }
 }
 if (light < 10) throw new Error('weight: only ' + light + ' files changed')
+
+// Brazilian Portuguese: rewrites the texts that came in European Portuguese (pt-br.txt), web and emails.
+const texts = { web: {}, email: {} }
+let section, prefix = ''
+for (const line of fs.readFileSync('vendor/pt-br.txt', 'utf8').split('\n')) {
+  if (!line || line[0] === '#') continue
+  if (line[0] === '[') section = texts[line.slice(1, -1)]
+  else if (line[0] === '@') prefix = line.slice(1)
+  else section[prefix + line.slice(0, line.indexOf(' = '))] = line.slice(line.indexOf(' = ') + 3)
+}
+const vars = (s) => (s.match(/\{+\w+\}+|<\/?\w+>/g) || []).sort().join()
+const pt = JSON.parse(fs.readFileSync('locales/pt.json', 'utf8'))
+for (const [key, text] of Object.entries(texts.web)) {
+  const path = key.split('.'), last = path.pop()
+  const parent = path.reduce((o, k) => o?.[k], pt)
+  if (typeof parent?.[last] !== 'string' || vars(parent[last]) !== vars(text)) throw new Error('pt-br web: ' + key)
+  parent[last] = text
+}
+fs.writeFileSync('locales/pt.json', JSON.stringify(pt, null, 2) + '\n')
+const mail = '../api/src/services/email/translations.py'
+const py = fs.readFileSync(mail, 'utf8')
+const start = py.indexOf('\n    "pt": {\n        "account_creation'), end = py.indexOf('\n    },', start) + 1
+if (start < 0) throw new Error('pt-br email: block not found')
+let block = py.slice(start, end)
+for (const [key, text] of Object.entries(texts.email)) {
+  const at = block.indexOf(`"${key}": "`), to = block.indexOf('\n', at)
+  const old = block.slice(at, to)
+  if (at < 0 || !old.endsWith('",') || vars(old) !== vars(text)) throw new Error('pt-br email: ' + key)
+  block = block.slice(0, at) + `"${key}": ${JSON.stringify(text)},` + block.slice(to)
+}
+fs.writeFileSync(mail, py.slice(0, start) + block + py.slice(end))
