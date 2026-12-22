@@ -85,3 +85,62 @@ for (const [key, text] of Object.entries(texts.email)) {
   block = block.slice(0, at) + `"${key}": ${JSON.stringify(text)},` + block.slice(to)
 }
 fs.writeFileSync(mail, py.slice(0, start) + block + py.slice(end))
+
+// Buttons: pill shape, 36px tall. Tabs, cards, small chips and the editor's formatting bar keep their shape.
+edit('components/Dashboard/Shared/DashKit/buttons.ts',
+  ["sm: 'h-7 px-2.5 rounded-lg", "sm: 'h-9 px-3.5 rounded-full"], ["md: 'h-8 px-3.5 rounded-xl", "md: 'h-9 px-4 rounded-full"],
+  ["lg: 'h-9 px-4 rounded-xl", "lg: 'h-9 px-4 rounded-full"], ["icon: 'h-7 w-7 rounded-lg", "icon: 'h-9 w-9 rounded-full"])
+edit('components/ui/button.tsx', ['whitespace-nowrap rounded-md', 'whitespace-nowrap rounded-full'],
+  ['sm: "h-8 rounded-md px-3 ', 'sm: "h-9 px-3.5 '], ['lg: "h-10 rounded-md px-8"', 'lg: "h-9 px-6"'])
+edit('components/Auth/AuthUI.tsx', [".replace(' h-9 ', ' h-10 ')", ''])
+edit('components/Objects/AI/AIBrand.tsx', ['select-none rounded-lg', 'select-none rounded-full'], ["sm: 'h-7 ", "sm: 'h-9 "], ["md: 'h-8 ", "md: 'h-9 "])
+edit('components/Objects/StyledElements/Error/ErrorShell.tsx', ['gap-2 h-10 px-4 rounded-xl', 'gap-2 h-9 px-4 rounded-full'])
+edit('components/Pages/Activity/ActivityNavBar.tsx', ["'h-10 rounded-xl px-3.5", "'h-9 rounded-full px-4"], ['inline-flex h-10 min-w-0 items-center gap-1.5 rounded-xl', 'inline-flex h-9 min-w-0 items-center gap-1.5 rounded-full'])
+edit('components/Objects/Editor/Header/headerStyles.ts', ["'inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg", "'inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-full"])
+edit('components/Security/HeaderProfileBox.tsx', ['<li className={`rounded-lg shadow-sm transition-colors px-4 py-2', '<li className={`inline-flex h-9 items-center rounded-full shadow-sm transition-colors px-4'])
+edit('components/Objects/Menus/OrgMenu.tsx', ['`lh-press rounded-full px-4 py-2 text-sm', '`lh-press inline-flex h-9 items-center rounded-full px-4 text-sm'])
+for (const f of ['NewCourseButton', 'NewPodcastButton'])
+  edit(`components/Objects/StyledElements/Buttons/${f}.tsx`, [/rounded-lg bg-black([^`]*?) p-2 px-5/, 'h-9 rounded-full bg-black$1 px-5'])
+edit('components/LandingPages/render/baseCss.ts', ['{height:44px;padding:0 20px;font-size:.9375rem}', '{height:36px;padding:0 16px;font-size:.875rem}'], ['{height:52px;padding:0 26px;font-size:1rem}', '{height:36px;padding:0 18px;font-size:.875rem}'])
+
+const OPEN = /<(button|Link|a|motion\.button|Button)(?=[\s>])/g
+const SHAPE = /^(?:[\w-]+:)*!?(?:rounded(?:-(?:sm|md|lg|xl|2xl|full|\[.*\]))?|h-(?:\d[\d.]*|\[.*\])|py-.+|p-.+)!?$/
+let pills = 0
+for (const f of ['components', 'app'].flatMap((d) => fs.readdirSync(d, { recursive: true }).map((n) => d + '/' + n))) {
+  if (!f.endsWith('.tsx') || /\/og\/|\.test\./.test(f)) continue
+  const s = fs.readFileSync(f, 'utf8')
+  let out = '', last = 0, m
+  OPEN.lastIndex = 0
+  while ((m = OPEN.exec(s))) {
+    let i = OPEN.lastIndex
+    for (let depth = 0; i < s.length; i++) {
+      if (s[i] === '{') depth++
+      else if (s[i] === '}') depth--
+      else if (s[i] === '>' && !depth) break
+    }
+    const c = s.slice(m.index, i).match(/className=(?:"([^"]*)"|\{`([^`]*)`|\{(?:cn|clsx|twMerge)\(\s*(['"`])((?:(?!\3)[^])*)\3)/)
+    if (!c) continue
+    const v = c[1] ?? c[2] ?? c[4]
+    const all = v.match(/\$\{[^}]*\}|\S+/g) || []
+    const own = all.filter((x) => !x.includes(':') && !x.startsWith('$'))
+    const has = (re) => own.some((x) => re.test(x))
+    if (has(/^(text-start|text-left|flex-col|grid|block|absolute|justify-between|justify-start|min-w-0|h-auto|h-full|p-0|size-.+)$/)) continue
+    let keep
+    if (m[1] === 'Button') {
+      if (has(/^w-(\d|\[)/) || !has(/^(rounded|h-|py-)/)) continue
+      keep = all.filter((x) => !SHAPE.test(x))
+    } else {
+      if (!has(/^(bg-(black|white|neutral|gray|primary|red|green|blue|emerald|indigo|amber|rose|sky|violet|purple|orange)|border$|ring-1$)/)) continue
+      if (!has(/^px-([3-9]|2\.5|\[)/) || has(/^(h-[56]|py-0\.5|py-1|text-\[1[01]px\])$/) || (has(/^rounded-full$/) && has(/^text-(xs|\[12px\])$/)) || (has(/^rounded-2xl$/) && !has(/^justify-center$/))) continue
+      keep = ['h-9 rounded-full', ...all.filter((x) => !SHAPE.test(x))]
+      if (!has(/^(inline-)?flex$/) && m[1] !== 'button') keep.unshift('inline-flex items-center justify-center')
+      else if (has(/^(inline-)?flex$/) && !has(/^items-/)) keep.unshift('items-center')
+    }
+    const at = m.index + c.index + c[0].lastIndexOf(v)
+    out += s.slice(last, at) + keep.join(' ')
+    last = at + v.length
+    pills++
+  }
+  if (last) fs.writeFileSync(f, out + s.slice(last))
+}
+if (pills < 120) throw new Error('buttons: only ' + pills + ' changed')
