@@ -5,6 +5,7 @@ Versão da BRW do [LearnHouse](https://github.com/learnhouse/learnhouse) 2.0.1, 
 O que muda em relação à versão oficial:
 
 - ícones Phosphor trocados por [Lucide](https://lucide.dev) (logos de marcas mantidos);
+- tipografia Google Sans Flex;
 - menus de idioma só com Português (Brasil), Español e English (os outros continuam no sistema, ocultos).
 
 ## Arquivos
