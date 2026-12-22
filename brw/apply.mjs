@@ -38,3 +38,8 @@ edit('components/Objects/Editor/Blocks/media/mediaDropPlugin.ts',
   [/return `<svg width="20"[^`]*`/, () => 'return `' + open(20) + '${ICONS[kind]}</svg>`'])
 edit('components/Dashboard/Pages/Users/OrgUsers/OrgUsers.tsx',
   [/viewBox='0 0 256 256'%3E%3Cpath fill='%23a3a3a3' d='[^']*'\/%3E/, "viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E"])
+
+// Typeface: Google Sans Flex everywhere, served by the app itself (next/font).
+edit('app/layout.tsx', [/Wix_Madefor_Text/g, 'Google_Sans_Flex'], ["subsets: ['latin'],", "subsets: ['latin', 'latin-ext'],"])
+edit('lib/fonts.ts', ["DEFAULT_FONT = 'Wix Madefor Text'", "DEFAULT_FONT = 'Google Sans Flex'"], ["  'IBM Plex Sans',", "  'Google Sans Flex',\n  'IBM Plex Sans',"])
+edit('styles/globals.css', [/'Wix Madefor Text'/g, "'Google Sans Flex'"])
