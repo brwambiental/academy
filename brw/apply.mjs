@@ -44,13 +44,13 @@ edit('app/layout.tsx', [/Wix_Madefor_Text/g, 'Google_Sans_Flex'], ["subsets: ['l
 edit('lib/fonts.ts', ["DEFAULT_FONT = 'Wix Madefor Text'", "DEFAULT_FONT = 'Google Sans Flex'"], ["  'IBM Plex Sans',", "  'Google Sans Flex',\n  'IBM Plex Sans',"])
 edit('styles/globals.css', [/'Wix Madefor Text'/g, "'Google Sans Flex'"])
 
-// Weight: bold is 600 instead of 700. Share images (og) keep theirs: they load a fixed font file.
-edit('styles/globals.css', ['@theme {', '@layer base {\n  b, strong { font-weight: 600; }\n}\n@theme {\n  --font-weight-bold: 600;'])
-let bold = 0
-for (const f of ['components', 'app', 'styles'].flatMap((d) => fs.readdirSync(d, { recursive: true }).map((n) => `${d}/${n}`))) {
+// Weight: nothing heavier than 500. Share images (og) keep theirs: they load a fixed font file.
+edit('styles/globals.css', ['@theme {', '@layer base {\n  b, strong { font-weight: 500; }\n}\n@theme {\n  --font-weight-semibold: 500;\n  --font-weight-bold: 500;\n  --font-weight-extrabold: 500;\n  --font-weight-black: 500;'])
+let light = 0
+for (const f of ['components', 'app', 'styles'].flatMap((d) => fs.readdirSync(d, { recursive: true }).map((n) => d + '/' + n))) {
   if (!/\.(tsx?|css)$/.test(f) || /\/og\/|\.test\./.test(f)) continue
   const from = fs.readFileSync(f, 'utf8')
-  const to = from.replace(/(font-weight:\s*)(?:700|bold)\b/g, (_, a) => a + '600').replace(/(fontWeight:\s*['"]?)(?:700|bold)\b/g, (_, a) => a + '600')
-  if (to !== from) { fs.writeFileSync(f, to); bold++ }
+  const to = from.replace(/((?:font-weight|fontWeight):\s*['"]?)(?:[6-9]00|bold)\b/g, (_, a) => a + '500')
+  if (to !== from) { fs.writeFileSync(f, to); light++ }
 }
-if (bold < 10) throw new Error(`weight: only ${bold} files changed`)
+if (light < 10) throw new Error('weight: only ' + light + ' files changed')
