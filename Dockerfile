@@ -1,5 +1,5 @@
 # BRW Academy: official LearnHouse 2.0.1 with the web app rebuilt with Lucide icons
-# and three menu languages. API and collab come untouched from the official image.
+# and three menu languages. API and collab come from the official image; only the email texts change.
 FROM oven/bun:1.4.5-alpine AS builder
 RUN apk add --no-cache libc6-compat git
 WORKDIR /src
@@ -21,3 +21,4 @@ COPY --from=builder /src/apps/web/.next/standalone /app/web
 COPY --from=builder /src/apps/web/.next/static /app/web/.next/static
 COPY --from=builder /src/apps/web/public /app/web/public
 COPY --from=builder /src/apps/web/server-wrapper.js /app/web/server-wrapper.js
+COPY --from=builder /src/apps/api/src/services/email/translations.py /app/api/src/services/email/translations.py
