@@ -43,3 +43,14 @@ edit('components/Dashboard/Pages/Users/OrgUsers/OrgUsers.tsx',
 edit('app/layout.tsx', [/Wix_Madefor_Text/g, 'Google_Sans_Flex'], ["subsets: ['latin'],", "subsets: ['latin', 'latin-ext'],"])
 edit('lib/fonts.ts', ["DEFAULT_FONT = 'Wix Madefor Text'", "DEFAULT_FONT = 'Google Sans Flex'"], ["  'IBM Plex Sans',", "  'Google Sans Flex',\n  'IBM Plex Sans',"])
 edit('styles/globals.css', [/'Wix Madefor Text'/g, "'Google Sans Flex'"])
+
+// Weight: bold is 600 instead of 700. Share images (og) keep theirs: they load a fixed font file.
+edit('styles/globals.css', ['@theme {', '@layer base {\n  b, strong { font-weight: 600; }\n}\n@theme {\n  --font-weight-bold: 600;'])
+let bold = 0
+for (const f of ['components', 'app', 'styles'].flatMap((d) => fs.readdirSync(d, { recursive: true }).map((n) => `${d}/${n}`))) {
+  if (!/\.(tsx?|css)$/.test(f) || /\/og\/|\.test\./.test(f)) continue
+  const from = fs.readFileSync(f, 'utf8')
+  const to = from.replace(/(font-weight:\s*)(?:700|bold)\b/g, (_, a) => a + '600').replace(/(fontWeight:\s*['"]?)(?:700|bold)\b/g, (_, a) => a + '600')
+  if (to !== from) { fs.writeFileSync(f, to); bold++ }
+}
+if (bold < 10) throw new Error(`weight: only ${bold} files changed`)
