@@ -163,3 +163,21 @@ edit('components/LandingPages/render/baseCss.ts', ['{height:36px;padding:0 14px;
 edit('components/Objects/Menus/OrgMenu.tsx', ['`lh-press inline-flex h-10 items-center rounded-full', '`lh-nav-action lh-press inline-flex h-10 items-center rounded-full'])
 edit('styles/globals.css', [/$/, '\n@media (max-width: 767px) {\n  :is(button, a).h-10.rounded-full:not(.w-10, .min-w-10, .lh-nav-action) { height: 52px; }\n}\n'])
 edit('components/LandingPages/render/baseCss.ts', ['text-decoration:underline;text-underline-offset:3px}', 'text-decoration:underline;text-underline-offset:3px}\n@container lhp (max-width:639px){:where(.lhp-btn:not([data-variant=link])){height:52px}}'])
+
+// Signup rules: no account without an invitation, and no code or links in people's names.
+edit('../api/src/routers/users.py',
+  [/^    return await create_user_without_org\(.*$/m, '    raise HTTPException(status_code=403, detail="You need an invite to join this organization")'])
+const check = `    _plain_names = field_validator("username", "first_name", "last_name")(_plain_name)
+
+`
+edit('../api/src/db/users.py',
+  ['from pydantic import BaseModel', 'from fastapi import HTTPException\nfrom pydantic import BaseModel'],
+  ['class UserCreate(UserBase):', `def _plain_name(value):
+    if value and (any(c in "<>" or ord(c) < 32 for c in value) or "://" in value):
+        raise HTTPException(status_code=400, detail="Nome inválido: não use links nem os sinais < e >.")
+    return value
+
+
+class UserCreate(UserBase):`],
+  ['class UserUpdate(UserBase):', check.trimEnd() + '\n\n\nclass UserUpdate(UserBase):'],
+  ['class UserUpdatePassword(SQLModel):', check.trimEnd() + '\n\n\nclass UserUpdatePassword(SQLModel):'])
