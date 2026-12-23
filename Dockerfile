@@ -1,5 +1,5 @@
 # BRW Academy: official LearnHouse 2.0.1 with the web app rebuilt with Lucide icons
-# and three menu languages. API and collab come from the official image; only the email texts change.
+# and three menu languages. API and collab come from the official image; only the email texts and the open signup change.
 FROM oven/bun:1.4.5-alpine AS builder
 RUN apk add --no-cache libc6-compat git
 WORKDIR /src
@@ -15,6 +15,11 @@ ARG BUILD_ID=brw
 ENV BUILD_ID=$BUILD_ID NEXT_TELEMETRY_DISABLED=1 LEARNHOUSE_PUBLIC=true
 RUN rm -rf .env* ee && bun run build
 
+# Invite only: no account without an invitation to the organization
+RUN cd /src/apps/api/src/routers \
+    && sed -i 's|^    return await create_user_without_org(.*$|    raise HTTPException(status_code=403, detail="You need an invite to join this organization")|' users.py \
+    && test "$(grep -c '^    raise HTTPException(status_code=403, detail="You need an invite' users.py)" = 1
+
 FROM ghcr.io/learnhouse/app:2.0.1
 RUN rm -rf /app/web
 COPY --from=builder /src/apps/web/.next/standalone /app/web
@@ -22,3 +27,4 @@ COPY --from=builder /src/apps/web/.next/static /app/web/.next/static
 COPY --from=builder /src/apps/web/public /app/web/public
 COPY --from=builder /src/apps/web/server-wrapper.js /app/web/server-wrapper.js
 COPY --from=builder /src/apps/api/src/services/email/translations.py /app/api/src/services/email/translations.py
+COPY --from=builder /src/apps/api/src/routers/users.py /app/api/src/routers/users.py
