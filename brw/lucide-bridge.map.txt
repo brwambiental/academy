@@ -98,7 +98,7 @@ Desktop Monitor
 DeviceMobile Smartphone
 DeviceTablet Tablet
 Devices MonitorSmartphone
-DotsNine Grip
+DotsNine LayoutGridCircles
 DotsSix GripHorizontal
 DotsSixVertical GripVertical
 DotsThree Ellipsis

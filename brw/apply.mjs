@@ -146,3 +146,15 @@ for (const f of ['components', 'app'].flatMap((d) => fs.readdirSync(d, { recursi
   if (last) fs.writeFileSync(f, out + s.slice(last))
 }
 if (pills < 120) throw new Error('buttons: only ' + pills + ' changed')
+
+// Sidebar: the label leads and the icon steps back (label 95% white, icon 50%). The active row keeps a full icon.
+edit('components/Dashboard/Menus/DashLeftMenu.tsx',
+  ["'text-white/60 hover:bg-white/[0.04] hover:text-white/90'", "'text-white/95 hover:bg-white/[0.04] hover:text-white'"],
+  ['<Icon size={18} weight="duotone" className="shrink-0" />', "<Icon size={18} weight=\"duotone\" className={cn('shrink-0 transition-opacity', !active && (collapsed ? 'opacity-70 group-hover/row:opacity-100' : 'opacity-50 group-hover/row:opacity-80'))} />"],
+  ['text-white/35 hover:text-white/70 hover:bg-white/[0.04]', 'text-white/95 hover:text-white hover:bg-white/[0.04]'],
+  ['<DotsThree size={18} weight="bold" className="shrink-0" />', '<DotsThree size={18} weight="bold" className="shrink-0 opacity-50 transition-opacity group-hover/row:opacity-80" />'],
+  ['text-[11px] font-medium text-white/35 truncate', 'text-[11px] font-medium text-white/55 truncate'],
+  ["quiet && 'opacity-50 transition-opacity hover:opacity-100 focus-within:opacity-100'", "quiet && ''"])
+edit('components/Dashboard/Menus/DashMobileMenu.tsx',
+  ['rounded-lg bg-white/[0.06] text-white/70">', 'rounded-lg bg-white/[0.06] text-white/50">'], ['text-[15px] font-medium text-white/85">', 'text-[15px] font-medium text-white/95">'])
+edit('components/LandingPages/render/baseCss.ts', ['{height:36px;padding:0 14px;font-size:.875rem}', '{height:40px;padding:0 18px;font-size:.875rem}'])
