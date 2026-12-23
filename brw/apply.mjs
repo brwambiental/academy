@@ -86,22 +86,24 @@ for (const [key, text] of Object.entries(texts.email)) {
 }
 fs.writeFileSync(mail, py.slice(0, start) + block + py.slice(end))
 
-// Buttons: pill shape, 36px tall. Tabs, cards, small chips and the editor's formatting bar keep their shape.
+// Buttons: pill shape, 40px tall. Tabs, cards, small chips and the editor's formatting bar keep their shape.
 edit('components/Dashboard/Shared/DashKit/buttons.ts',
-  ["sm: 'h-7 px-2.5 rounded-lg", "sm: 'h-9 px-3.5 rounded-full"], ["md: 'h-8 px-3.5 rounded-xl", "md: 'h-9 px-4 rounded-full"],
-  ["lg: 'h-9 px-4 rounded-xl", "lg: 'h-9 px-4 rounded-full"], ["icon: 'h-7 w-7 rounded-lg", "icon: 'h-9 w-9 rounded-full"])
+  ["sm: 'h-7 px-2.5 rounded-lg", "sm: 'h-10 px-4 rounded-full"], ["md: 'h-8 px-3.5 rounded-xl", "md: 'h-10 px-4 rounded-full"],
+  ["lg: 'h-9 px-4 rounded-xl", "lg: 'h-10 px-5 rounded-full"], ["icon: 'h-7 w-7 rounded-lg", "icon: 'h-10 w-10 rounded-full"])
 edit('components/ui/button.tsx', ['whitespace-nowrap rounded-md', 'whitespace-nowrap rounded-full'],
-  ['sm: "h-8 rounded-md px-3 ', 'sm: "h-9 px-3.5 '], ['lg: "h-10 rounded-md px-8"', 'lg: "h-9 px-6"'])
+  ['sm: "h-8 rounded-md px-3 ', 'sm: "h-10 px-4 '], ['lg: "h-10 rounded-md px-8"', 'lg: "h-10 px-6"'], ['default: "h-9 px-4 py-2"', 'default: "h-10 px-4"'], ['icon: "h-9 w-9"', 'icon: "h-10 w-10"'])
 edit('components/Auth/AuthUI.tsx', [".replace(' h-9 ', ' h-10 ')", ''])
-edit('components/Objects/AI/AIBrand.tsx', ['select-none rounded-lg', 'select-none rounded-full'], ["sm: 'h-7 ", "sm: 'h-9 "], ["md: 'h-8 ", "md: 'h-9 "])
-edit('components/Objects/StyledElements/Error/ErrorShell.tsx', ['gap-2 h-10 px-4 rounded-xl', 'gap-2 h-9 px-4 rounded-full'])
-edit('components/Pages/Activity/ActivityNavBar.tsx', ["'h-10 rounded-xl px-3.5", "'h-9 rounded-full px-4"], ['inline-flex h-10 min-w-0 items-center gap-1.5 rounded-xl', 'inline-flex h-9 min-w-0 items-center gap-1.5 rounded-full'])
-edit('components/Objects/Editor/Header/headerStyles.ts', ["'inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg", "'inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1.5 rounded-full"])
-edit('components/Security/HeaderProfileBox.tsx', ['<li className={`rounded-lg shadow-sm transition-colors px-4 py-2', '<li className={`inline-flex h-9 items-center rounded-full shadow-sm transition-colors px-4'])
-edit('components/Objects/Menus/OrgMenu.tsx', ['`lh-press rounded-full px-4 py-2 text-sm', '`lh-press inline-flex h-9 items-center rounded-full px-4 text-sm'])
+edit('components/Objects/AI/AIBrand.tsx', ['select-none rounded-lg', 'select-none rounded-full'], ["sm: 'h-7 ", "sm: 'h-10 "], ["md: 'h-8 ", "md: 'h-10 "], ["lg: 'h-9 ", "lg: 'h-10 "])
+edit('components/Objects/StyledElements/Error/ErrorShell.tsx', ['gap-2 h-10 px-4 rounded-xl', 'gap-2 h-10 px-4 rounded-full'])
+edit('components/Pages/Activity/ActivityNavBar.tsx', ["'h-10 rounded-xl px-3.5", "'h-10 rounded-full px-4"], ['inline-flex h-10 min-w-0 items-center gap-1.5 rounded-xl', 'inline-flex h-10 min-w-0 items-center gap-1.5 rounded-full'])
+edit('components/Objects/Editor/Header/headerStyles.ts', ["'inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg", "'inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full"])
+edit('components/Security/HeaderProfileBox.tsx', ['<li className={`rounded-lg shadow-sm transition-colors px-4 py-2', '<li className={`inline-flex h-10 items-center rounded-full shadow-sm transition-colors px-4'])
+edit('components/Objects/Menus/OrgMenu.tsx', ['`lh-press rounded-full px-4 py-2 text-sm', '`lh-press inline-flex h-10 items-center rounded-full px-4 text-sm'])
 for (const f of ['NewCourseButton', 'NewPodcastButton'])
-  edit(`components/Objects/StyledElements/Buttons/${f}.tsx`, [/rounded-lg bg-black([^`]*?) p-2 px-5/, 'h-9 rounded-full bg-black$1 px-5'])
-edit('components/LandingPages/render/baseCss.ts', ['{height:44px;padding:0 20px;font-size:.9375rem}', '{height:36px;padding:0 16px;font-size:.875rem}'], ['{height:52px;padding:0 26px;font-size:1rem}', '{height:36px;padding:0 18px;font-size:.875rem}'])
+  edit(`components/Objects/StyledElements/Buttons/${f}.tsx`, [/rounded-lg bg-black([^`]*?) p-2 px-5/, 'h-10 rounded-full bg-black$1 px-5'])
+edit('components/LandingPages/render/baseCss.ts', ['{height:44px;padding:0 20px;font-size:.9375rem}', '{height:40px;padding:0 18px;font-size:.875rem}'], ['{height:52px;padding:0 26px;font-size:1rem}', '{height:40px;padding:0 20px;font-size:.875rem}'])
+
+edit('app/orgs/[orgslug]/dash/paths/path/[pathuuid]/[subpage]/page.tsx', ['max-sm:h-9', 'max-sm:h-10'])
 
 const OPEN = /<(button|Link|a|motion\.button|Button)(?=[\s>])/g
 const SHAPE = /^(?:[\w-]+:)*!?(?:rounded(?:-(?:sm|md|lg|xl|2xl|full|\[.*\]))?|h-(?:\d[\d.]*|\[.*\])|py-.+|p-.+)!?$/
@@ -132,7 +134,7 @@ for (const f of ['components', 'app'].flatMap((d) => fs.readdirSync(d, { recursi
     } else {
       if (!has(/^(bg-(black|white|neutral|gray|primary|red|green|blue|emerald|indigo|amber|rose|sky|violet|purple|orange)|border$|ring-1$)/)) continue
       if (!has(/^px-([3-9]|2\.5|\[)/) || has(/^(h-[56]|py-0\.5|py-1|text-\[1[01]px\])$/) || (has(/^rounded-full$/) && has(/^text-(xs|\[12px\])$/)) || (has(/^rounded-2xl$/) && !has(/^justify-center$/))) continue
-      keep = ['h-9 rounded-full', ...all.filter((x) => !SHAPE.test(x))]
+      keep = ['h-10 rounded-full', ...all.filter((x) => !SHAPE.test(x))]
       if (!has(/^(inline-)?flex$/) && m[1] !== 'button') keep.unshift('inline-flex items-center justify-center')
       else if (has(/^(inline-)?flex$/) && !has(/^items-/)) keep.unshift('items-center')
     }
