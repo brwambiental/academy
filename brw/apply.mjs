@@ -158,3 +158,8 @@ edit('components/Dashboard/Menus/DashLeftMenu.tsx',
 edit('components/Dashboard/Menus/DashMobileMenu.tsx',
   ['rounded-lg bg-white/[0.06] text-white/70">', 'rounded-lg bg-white/[0.06] text-white/50">'], ['text-[15px] font-medium text-white/85">', 'text-[15px] font-medium text-white/95">'])
 edit('components/LandingPages/render/baseCss.ts', ['{height:36px;padding:0 14px;font-size:.875rem}', '{height:40px;padding:0 18px;font-size:.875rem}'])
+
+// Phones: action buttons match the 52px fields. The top bar's button stays at 40px.
+edit('components/Objects/Menus/OrgMenu.tsx', ['`lh-press inline-flex h-10 items-center rounded-full', '`lh-nav-action lh-press inline-flex h-10 items-center rounded-full'])
+edit('styles/globals.css', [/$/, '\n@media (max-width: 767px) {\n  :is(button, a).h-10.rounded-full:not(.w-10, .min-w-10, .lh-nav-action) { height: 52px; }\n}\n'])
+edit('components/LandingPages/render/baseCss.ts', ['text-decoration:underline;text-underline-offset:3px}', 'text-decoration:underline;text-underline-offset:3px}\n@container lhp (max-width:639px){:where(.lhp-btn:not([data-variant=link])){height:52px}}'])
