@@ -181,3 +181,8 @@ edit('../api/src/db/users.py',
 class UserCreate(UserBase):`],
   ['class UserUpdate(UserBase):', check.trimEnd() + '\n\n\nclass UserUpdate(UserBase):'],
   ['class UserUpdatePassword(SQLModel):', check.trimEnd() + '\n\n\nclass UserUpdatePassword(SQLModel):'])
+
+// Wrong passwords: the account pauses after 3, even when they all come from one address.
+edit('../api/src/services/security/account_lockout.py',
+  ['MAX_FAILED_ATTEMPTS = 10', 'MAX_FAILED_ATTEMPTS = 3'],
+  ['MIN_DISTINCT_IPS_FOR_LOCK = 2', 'MIN_DISTINCT_IPS_FOR_LOCK = 1'])

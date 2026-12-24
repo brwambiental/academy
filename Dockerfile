@@ -24,3 +24,4 @@ COPY --from=builder /src/apps/web/server-wrapper.js /app/web/server-wrapper.js
 COPY --from=builder /src/apps/api/src/services/email/translations.py /app/api/src/services/email/translations.py
 COPY --from=builder /src/apps/api/src/routers/users.py /app/api/src/routers/users.py
 COPY --from=builder /src/apps/api/src/db/users.py /app/api/src/db/users.py
+COPY --from=builder /src/apps/api/src/services/security/account_lockout.py /app/api/src/services/security/account_lockout.py
